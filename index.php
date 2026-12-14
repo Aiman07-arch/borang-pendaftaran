@@ -41,7 +41,7 @@ if ($source === "cookies" && isset($_COOKIE['permohonan'])) {
     }
 }
 
-// Papar data Database (rekod tunggal / terbaharu)
+// Papar data Database (rekod tunggal)
 if ($source === "database" && empty($dbError)) {
     $sql = "SELECT nama, ic, email, tarikh, masa, tujuan FROM permohonan ORDER BY id ASC LIMIT 1";
     $result = $conn->query($sql);
