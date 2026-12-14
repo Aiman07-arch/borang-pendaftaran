@@ -33,9 +33,21 @@
     </div>
 
     <?php if (!empty($successMsg)): ?>
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <strong>Tahniah!</strong> <?= e($successMsg) ?>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <div id="successAlert" class="alert alert-success alert-dismissible fade show d-flex align-items-center justify-content-between" role="alert">
+            <div>
+                <strong>Tahniah!</strong> <?= e($successMsg) ?>
+            </div>
+            <div class="d-flex align-items-center gap-2 ms-3">
+                <button type="button"
+                        class="btn btn-sm btn-outline-success"
+                        onclick="document.getElementById('successAlert').remove()">
+                    Tutup
+                </button>
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close"></button>
+            </div>
         </div>
     <?php endif; ?>
 
@@ -167,5 +179,6 @@
 
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
