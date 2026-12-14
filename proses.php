@@ -56,7 +56,6 @@ if ($data['tujuan'] == "") {
 
 // Jika ada error
 if (!empty($errors)) {
-
     $_SESSION['errors'] = $errors;
     $_SESSION['permohonan'] = $data;
 
@@ -75,7 +74,7 @@ setcookie(
     "/"
 );
 
-// Simpan dalam Database
+// Simpan atau kemas kini dalam Database (hanya 1 rekod disimpan)
 $host = "localhost";
 $user = "root";
 $pass = "";
@@ -87,26 +86,59 @@ if ($conn->connect_error) {
     die("Gagal sambung ke database: " . $conn->connect_error);
 }
 
-$stmt = $conn->prepare("INSERT INTO permohonan (nama, ic, email, tarikh, masa, tujuan) VALUES (?, ?, ?, ?, ?, ?)");
-$stmt->bind_param(
-    "ssssss",
-    $data['nama'],
-    $data['ic'],
-    $data['email'],
-    $data['tarikh'],
-    $data['masa'],
-    $data['tujuan']
-);
+$checkResult = $conn->query("SELECT id FROM permohonan ORDER BY id ASC LIMIT 1");
 
-if (!$stmt->execute()) {
-    die("Gagal simpan rekod ke database: " . $stmt->error);
+if ($checkResult && $checkResult->num_rows > 0) {
+    // Rekod sudah wujud -> UPDATE rekod sedia ada
+    $row = $checkResult->fetch_assoc();
+    $existingId = (int) $row['id'];
+
+    $stmt = $conn->prepare(
+        "UPDATE permohonan 
+         SET nama = ?, ic = ?, email = ?, tarikh = ?, masa = ?, tujuan = ? 
+         WHERE id = ?"
+    );
+    $stmt->bind_param(
+        "ssssssi",
+        $data['nama'],
+        $data['ic'],
+        $data['email'],
+        $data['tarikh'],
+        $data['masa'],
+        $data['tujuan'],
+        $existingId
+    );
+
+    if (!$stmt->execute()) {
+        die("Gagal kemas kini rekod di database: " . $stmt->error);
+    }
+
+    $_SESSION['success'] = "Anda telah berjaya mengemas kini rekod permohonan keluar asrama.";
+} else {
+    // Belum ada rekod -> INSERT rekod baharu pertama
+    $stmt = $conn->prepare(
+        "INSERT INTO permohonan (nama, ic, email, tarikh, masa, tujuan) 
+         VALUES (?, ?, ?, ?, ?, ?)"
+    );
+    $stmt->bind_param(
+        "ssssss",
+        $data['nama'],
+        $data['ic'],
+        $data['email'],
+        $data['tarikh'],
+        $data['masa'],
+        $data['tujuan']
+    );
+
+    if (!$stmt->execute()) {
+        die("Gagal simpan rekod ke database: " . $stmt->error);
+    }
+
+    $_SESSION['success'] = "Anda telah berjaya mendaftar permohonan keluar asrama.";
 }
 
 $stmt->close();
 $conn->close();
-
-// Set mesej berjaya untuk popup
-$_SESSION['success'] = "Tahniah! Anda telah berjaya mendaftar permohonan keluar asrama.";
 
 // Kembali ke index.php
 header("Location: index.php?source=session");
